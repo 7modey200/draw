@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🎨 ارسم وخمّن | لعبة الرسم والتحديات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', 'Tajawal', system-ui, sans-serif;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFA500 25%, #FFD93D 50%, #6BCB77 75%, #4D96FF 100%);
+            min-height: 100vh;
+            padding: 12px;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 20px 18px;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 40px 60px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #FF6B6B;
+            margin: 0;
+            text-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #2C3E50;
+            margin: 12px 0;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin: 8px 0;
+        }
+
+        p {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .emoji-huge {
+            font-size: 3rem;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 20px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border: 3px solid transparent;
+            min-height: 44px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF4757 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #FFD93D 0%, #FFA500 100%);
+            color: #2C3E50;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #6BCB77 0%, #4CAF50 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4D96FF 0%, #0070F3 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF6B6B 0%, #E74C3C 100%);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 3px solid #FF6B6B;
+            color: #FF6B6B;
+        }
+
+        .input-modern {
+            width: 100%;
+            padding: 12px 16px;
+            background: white;
+            border: 3px solid #E0E0E0;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #2C3E50;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .input-modern:focus {
+            outline: none;
+            border-color: #FF6B6B;
+            background: #FFF8F8;
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.15);
+        }
+
+        .player-item {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 165, 0, 0.15) 100%);
+            border-radius: 20px;
+            padding: 12px 16px;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .player-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .player-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #2C3E50;
+            flex: 1;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #FF6B6B;
+            transition: all 0.2s;
+            padding: 6px;
+            font-weight: bold;
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 25px;
+            padding: 8px;
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.2);
+            margin: 12px 0;
+            border: 3px solid #E0E0E0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 20px;
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+            min-height: 480px;
+            aspect-ratio: 4 / 3;
+        }
+
+        .timer-ring {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #FF6B6B 0deg, #E0E0E0 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .timer-ring-inner {
+            width: 62px;
+            height: 62px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #FF6B6B;
+        }
+
+        .score-item {
+            background: linear-gradient(135deg, rgba(77, 150, 255, 0.1) 0%, rgba(107, 203, 119, 0.1) 100%);
+            border-radius: 18px;
+            padding: 10px 15px;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 2px solid rgba(77, 150, 255, 0.2);
+        }
+
+        .score-item.drawer {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2) 0%, rgba(255, 165, 0, 0.2) 100%);
+            border-color: #FF6B6B;
+        }
+
+        .score-dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .score-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+
+        .twist-badge {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFD93D 100%);
+            border-radius: 15px;
+            padding: 10px 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+            margin: 10px 0;
+        }
+
+        .twist-emoji {
+            font-size: 1.5rem;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-bounce {
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 1.6rem;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(500px) rotate(360deg);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FF6B6B;
+            border-radius: 10px;
+        }
+
+        @media (min-width: 769px) {
+            .glass-card {
+                padding: 28px 30px;
+                border-radius: 40px;
+            }
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2.2rem; }
+            h3 { font-size: 1.5rem; }
+            p { font-size: 1.1rem; }
+            .emoji-huge { font-size: 5rem; }
+            .btn { padding: 16px 28px; font-size: 1.2rem; min-height: 58px; }
+            .input-modern { padding: 16px 24px; font-size: 1.2rem; }
+            .player-avatar { width: 52px; height: 52px; font-size: 1.4rem; }
+            .timer-ring { width: 95px; height: 95px; }
+            .timer-ring-inner { width: 78px; height: 78px; font-size: 1.8rem; }
+            canvas { min-height: 580px; }
+        }
+
+        @media (min-width: 1024px) {
+            canvas { min-height: 680px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper" id="app"></div>
+
+    <script>
+        // ==================== GAME DATA ====================
+        const WORDS = [
+            "🐱 قطة", "🐶 كلب", "🐘 فيل", "🦒 زرافة", "🦁 أسد", "🐯 نمر", "🐰 أرنب", "🐟 سمكة", "🐴 حصان", "🦆 بطة",
+            "🦕 ديناصور", "🐊 تمساح", "🐍 ثعبان", "🐝 نحلة", "🦋 فراشة", "🐬 دلفين", "🐋 حوت", "🐒 قرد", "🐻 دب", "🐮 بقرة",
+            "🚗 سيارة", "✈️ طائرة", "🚂 قطار", "🚲 دراجة", "📺 تلفزيون", "📱 هاتف", "📖 كتاب", "🔑 مفتاح", "⌚ ساعة", "👓 نظارة",
+            "🍕 بيتزا", "🍔 برجر", "🍦 آيسكريم", "🎂 كيكة", "🍎 تفاحة", "🍌 موزة", "🍉 بطيخ", "🍩 دونات", "🥚 بيضة", "🥪 سندويش",
+            "🏫 مدرسة", "🏥 مستشفى", "🕌 مسجد", "⚽ ملعب", "🏖️ شاطئ", "⛰️ جبل", "🌲 غابة", "🏝️ جزيرة", "🏰 قلعة", "🌉 جسر",
+            "☀️ شمس", "🌙 قمر", "⭐ نجمة", "🌋 بركان", "🌳 شجرة", "🌹 وردة", "🚀 صاروخ", "🤖 روبوت"
+        ];
+
+        const TWISTS = [
+            { id: "shaky", name: "مهزوز", description: "الخط يهتز أثناء الرسم 📳", emoji: "📳", color: "#FFA500" },
+            { id: "color_change", name: "لون متغير", description: "القلم يتغير لونه كل ثانية 🎨", emoji: "🎨", color: "#FF6B6B" },
+            { id: "mirror", name: "عكس الاتجاه", description: "الرسم ينعكس 🌀", emoji: "🌀", color: "#4D96FF" },
+            { id: "size_change", name: "حجم متغير", description: "سمك القلم يتغير عشوائياً 📏", emoji: "📏", color: "#FF6B6B" }
+        ];
+
+        const PLAYER_GRADIENTS = [
+            "linear-gradient(135deg, #FF6B6B, #FF4757)",
+            "linear-gradient(135deg, #FFA500, #FF8C00)",
+            "linear-gradient(135deg, #FFD93D, #FFC107)",
+            "linear-gradient(135deg, #6BCB77, #4CAF50)",
+            "linear-gradient(135deg, #4D96FF, #0070F3)",
+            "linear-gradient(135deg, #A855F7, #7C3AED)",
+            "linear-gradient(135deg, #EC4899, #DB2777)",
+            "linear-gradient(135deg, #14B8A6, #0D9488)"
+        ];
+
+        const ROUND_TIME = 60;
+        const WIN_SCORE = 3;
+
+        function getRandomWord() { return WORDS[Math.floor(Math.random() * WORDS.length)]; }
+        function getRandomTwist() { return TWISTS[Math.floor(Math.random() * TWISTS.length)]; }
+
+        // ==================== GAME STATE ====================
+        let gamePhase = "lobby";
+        let players = [];
+        let currentDrawerIndex = 0;
+        let currentWord = "";
+        let currentTwist = null;
+        let timeLeft = ROUND_TIME;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let canvasCleanup = null;
+
+        function render() {
+            const app = document.getElementById("app");
+            if (!app) return;
+            if (gamePhase === "lobby") renderLobby(app);
+            else if (gamePhase === "reveal") renderReveal(app);
+            else if (gamePhase === "drawing") renderDrawing(app);
+            else if (gamePhase === "judging") renderJudging(app);
+            else if (gamePhase === "winner") renderWinner(app);
+        }
+
+        function renderLobby(container) {
+            const playersHtml = players.map((p, i) => `
+                <div class="player-item">
+                    <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                        <div class="player-avatar" style="background: ${PLAYER_GRADIENTS[i % PLAYER_GRADIENTS.length]}">
+                            ${p.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="player-name">${escapeHtml(p.name)}</div>
+                    </div>
+                    <button onclick="removePlayer(${p.id})" class="btn-remove">✕</button>
+                </div>
+            `).join("");
+            container.innerHTML = `
+                <div class="glass-card text-center">
+                    <div class="emoji-huge animate-bounce">🎨</div>
+                    <h1>ارسم وخمّن</h1>
+                    <p style="font-size: 1rem; color: #FF6B6B; font-weight: 700; margin-top: 6px;">لعبة الرسم والتحديات الممتعة 😈</p>
+                    <div style="background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(255,165,0,0.1) 100%); border-radius: 20px; padding: 15px; margin: 15px 0; border: 2px dashed #FF6B6B;">
+                        <p style="font-size: 0.9rem; color: #2C3E50; margin: 0;">👥 أضف لاعبين من 2 إلى 8</p>
+                        <p style="font-size: 0.85rem; color: #666; margin-top: 6px;">🏆 أول واحد يوصل 3 نقاط يفوز!</p>
+                    </div>
+                    <div style="margin-bottom: 18px;">
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                            <input type="text" id="playerName" class="input-modern" placeholder="✏️ اسم اللاعب" maxlength="15" style="flex: 1;">
+                            <button onclick="addPlayer()" class="btn btn-primary">➕</button>
+                        </div>
+                        <div style="max-height: 320px; overflow-y: auto;">
+                            ${playersHtml || '<div style="text-align: center; color: #999; padding: 25px; font-size: 1rem;">✨ ابدأ بإضافة لاعب الأول ✨</div>'}
+                        </div>
+                    </div>
+                    <button onclick="startGame()" class="btn btn-secondary" style="width: 100%;" ${players.length < 2 ? 'disabled' : ''}>
+                        🚀 ابدأ اللعبة الآن!
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderReveal(container) {
+            const drawer = players[currentDrawerIndex];
+            container.innerHTML = `
+                <div class="glass-card text-center">
+                    <div class="emoji-huge">🎨</div>
+                    <h2>دور ${escapeHtml(drawer?.name || "")}!</h2>
+                    <p style="font-size: 1rem; color: #FF6B6B; margin-bottom: 15px;">📱 مرّر الجوال للرسام 👇</p>
+                    <div style="background: white; border: 3px dashed #E0E0E0; border-radius: 20px; padding: 25px; margin-bottom: 18px;">
+                        <p style="font-size: 1.2rem; color: #999; margin: 0;">🔒 الكلمة السرية مخفية 🔒</p>
+                    </div>
+                    <div style="background: white; border: 3px dashed #E0E0E0; border-radius: 20px; padding: 25px; margin-bottom: 22px;">
+                        <p style="font-size: 1.2rem; color: #999; margin: 0;">🔒 التويست مخفي 🔒</p>
+                    </div>
+                    <button onclick="revealWord()" class="btn btn-info" style="width: 100%;">👁️ أنا الرسام — اضغط!</button>
+                </div>
+            `;
+        }
+
+        window.revealWord = function() {
+            const drawer = players[currentDrawerIndex];
+            const container = document.getElementById("app");
+            container.innerHTML = `
+                <div class="glass-card text-center">
+                    <div class="emoji-huge">🎨</div>
+                    <h2>دور ${escapeHtml(drawer?.name || "")}</h2>
+                    <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FFD93D 100%); border-radius: 20px; padding: 20px; margin: 12px 0; box-shadow: 0 15px 30px rgba(255,107,107,0.3);">
+                        <p style="color: rgba(255,255,255,0.85); font-size: 0.85rem; margin-bottom: 6px;">🔐 الكلمة السرية:</p>
+                        <p style="color: white; font-size: 2rem; font-weight: 900;">${currentWord}</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4D96FF 0%, #0070F3 100%); border-radius: 20px; padding: 18px; margin-bottom: 22px;">
+                        <p style="color: rgba(255,255,255,0.9); font-size: 0.85rem;">😈 التويست الخاص بك:</p>
+                        <p style="color: white; font-size: 1.8rem; font-weight: 900;">${currentTwist.emoji} ${currentTwist.name}</p>
+                        <p style="color: rgba(255,255,255,0.9); font-size: 0.85rem;">${currentTwist.description}</p>
+                    </div>
+                    <button onclick="startDrawing()" class="btn btn-success" style="width: 100%;">⬅️ استعد — ابدأ الرسم!</button>
+                </div>
+            `;
+        };
+
+        // ==================== الرسم - تم إصلاحه بالكامل ====================
+        let eraserMode = false;
+
+        window.toggleEraser = function() {
+            eraserMode = !eraserMode;
+            const btn = document.getElementById("eraserBtn");
+            if (btn) {
+                if (eraserMode) {
+                    btn.style.background = "linear-gradient(135deg, #EC4899, #DB2777)";
+                    btn.innerHTML = "🧽 ممحاة";
+                } else {
+                    btn.style.background = "linear-gradient(135deg, #A855F7, #7C3AED)";
+                    btn.innerHTML = "✏️ قلم";
+                }
+            }
+        };
+
+        window.clearCanvas = function() {
+            const canvas = document.getElementById("drawingCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            canvas.width = canvas.width;
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
+
+        function initCanvas() {
+            if (canvasCleanup) canvasCleanup();
+            
+            const canvas = document.getElementById("drawingCanvas");
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            
+            const resizeCanvas = () => {
+                const rect = canvas.getBoundingClientRect();
+                const oldData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx.fillStyle = "white";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                if (oldData && oldData.width > 0 && oldData.height > 0) {
+                    try {
+                        ctx.putImageData(oldData, 0, 0);
+                    } catch(e) {}
+                }
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+            };
+            
+            resizeCanvas();
+            
+            let drawing = false;
+            let lastX = 0, lastY = 0;
+            let currentColor = "#000000";
+            let currentSize = 8;
+            const twist = currentTwist;
+            
+            let colorInterval = null;
+            let sizeInterval = null;
+            
+            if (twist.id === "color_change") {
+                const colors = ["#000000", "#E74C3C", "#E67E22", "#F39C12", "#2ECC71", "#3498DB", "#9B59B6", "#EC4899"];
+                colorInterval = setInterval(() => {
+                    let newColor;
+                    do { newColor = colors[Math.floor(Math.random() * colors.length)]; }
+                    while (newColor === currentColor);
+                    currentColor = newColor;
+                }, 1000);
+            }
+            
+            if (twist.id === "size_change") {
+                sizeInterval = setInterval(() => {
+                    currentSize = 4 + Math.random() * 12;
+                }, 300);
+            }
+            
+            function getPoint(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                let x = (clientX - rect.left) * (canvas.width / rect.width);
+                let y = (clientY - rect.top) * (canvas.height / rect.height);
+                x = Math.max(0, Math.min(x, canvas.width));
+                y = Math.max(0, Math.min(y, canvas.height));
+                
+                if (!eraserMode && twist.id === "mirror") {
+                    x = canvas.width - x;
+                }
+                if (twist.id === "shaky") {
+                    x += (Math.random() - 0.5) * 8;
+                    y += (Math.random() - 0.5) * 8;
+                }
+                return { x, y };
+            }
+            
+            function drawLine(fromX, fromY, toX, toY) {
+                if (eraserMode) {
+                    ctx.globalCompositeOperation = "destination-out";
+                    ctx.beginPath();
+                    ctx.moveTo(fromX, fromY);
+                    ctx.lineTo(toX, toY);
+                    ctx.lineWidth = 15;
+                    ctx.stroke();
+                } else {
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.beginPath();
+                    ctx.moveTo(fromX, fromY);
+                    ctx.lineTo(toX, toY);
+                    ctx.strokeStyle = twist.id === "color_change" ? currentColor : "#000000";
+                    ctx.lineWidth = twist.id === "size_change" ? currentSize : 8;
+                    ctx.stroke();
+                }
+            }
+
+            function drawDot(x, y) {
+                if (eraserMode) {
+                    ctx.globalCompositeOperation = "destination-out";
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.beginPath();
+                    ctx.arc(x, y, (twist.id === "size_change" ? currentSize : 8) / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = twist.id === "color_change" ? currentColor : "#000000";
+                    ctx.fill();
+                }
+            }
+            
+            function draw(e) {
+                if (!drawing) return;
+                e.preventDefault();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const point = getPoint(clientX, clientY);
+                drawLine(lastX, lastY, point.x, point.y);
+                lastX = point.x;
+                lastY = point.y;
+            }
+            
+            function startDraw(e) {
+                e.preventDefault();
+                drawing = true;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const point = getPoint(clientX, clientY);
+                lastX = point.x;
+                lastY = point.y;
+                drawDot(lastX, lastY);
+            }
+            
+            function stopDraw(e) {
+                if (e) e.preventDefault();
+                drawing = false;
+            }
+            
+            canvas.addEventListener("mousedown", startDraw);
+            canvas.addEventListener("mousemove", draw);
+            canvas.addEventListener("mouseup", stopDraw);
+            canvas.addEventListener("mouseleave", stopDraw);
+            canvas.addEventListener("touchstart", startDraw, { passive: false });
+            canvas.addEventListener("touchmove", draw, { passive: false });
+            canvas.addEventListener("touchend", stopDraw);
+            canvas.addEventListener("touchcancel", stopDraw);
+            
+            canvasCleanup = () => {
+                if (colorInterval) clearInterval(colorInterval);
+                if (sizeInterval) clearInterval(sizeInterval);
+                canvas.removeEventListener("mousedown", startDraw);
+                canvas.removeEventListener("mousemove", draw);
+                canvas.removeEventListener("mouseup", stopDraw);
+                canvas.removeEventListener("mouseleave", stopDraw);
+                canvas.removeEventListener("touchstart", startDraw);
+                canvas.removeEventListener("touchmove", draw);
+                canvas.removeEventListener("touchend", stopDraw);
+                canvas.removeEventListener("touchcancel", stopDraw);
+            };
+        }
+
+        function renderDrawing(container) {
+            const drawer = players[currentDrawerIndex];
+            container.innerHTML = `
+                <div>
+                    <div class="glass-card">
+                        <div class="flex-between" style="margin-bottom: 10px;">
+                            <div class="flex-center">
+                                <div class="player-avatar" style="background: ${PLAYER_GRADIENTS[currentDrawerIndex % PLAYER_GRADIENTS.length]};">🎨</div>
+                                <div><p style="font-weight: 800;">${escapeHtml(drawer?.name || "")} يرسم</p></div>
+                            </div>
+                        </div>
+                        <div class="twist-badge"><span class="twist-emoji">${currentTwist.emoji}</span><span>${currentTwist.name}</span></div>
+                        <div class="canvas-container"><canvas id="drawingCanvas" style="width:100%; height:auto; background:white; touch-action:none; cursor:crosshair;"></canvas></div>
+                        <div class="flex-between" style="margin-top: 12px;">
+                            <div class="flex-center">
+                                <div class="timer-ring"><div class="timer-ring-inner"><span id="timerText">${timeLeft}</span></div></div>
+                                <p>ثانية</p>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button id="eraserBtn" onclick="toggleEraser()" class="btn" style="background: linear-gradient(135deg, #A855F7, #7C3AED); color: white; padding: 8px 16px;">✏️ قلم</button>
+                                <button onclick="clearCanvas()" class="btn" style="background: linear-gradient(135deg, #FFA500, #FF8C00); color: white; padding: 8px 16px;">🗑️ مسح</button>
+                                <button onclick="endRound()" class="btn btn-danger" style="padding: 8px 16px;">⏹️ انهي</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            initCanvas();
+            startTimerRing();
+            startTimer();
+        }
+
+        function startTimerRing() {
+            const ring = document.querySelector(".timer-ring");
+            if (!ring) return;
+            const updateRing = () => { const percent = (timeLeft / ROUND_TIME) * 360; ring.style.background = `conic-gradient(from 0deg, ${timeLeft > 10 ? '#FF6B6B' : '#E74C3C'} ${percent}deg, #E0E0E0 ${percent}deg)`; };
+            updateRing();
+            const interval = setInterval(updateRing, 100);
+            window._ringInterval = interval;
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            isTimerRunning = true;
+            timerInterval = setInterval(() => {
+                if (isTimerRunning && timeLeft > 0) {
+                    timeLeft--;
+                    const timerText = document.getElementById("timerText");
+                    if (timerText) timerText.textContent = timeLeft;
+                    if (timeLeft <= 0) endRound();
+                }
+            }, 1000);
+        }
+
+        function renderJudging(container) {
+            const otherPlayers = players.filter((_, i) => i !== currentDrawerIndex);
+            const guesserButtons = otherPlayers.map((player) => {
+                const originalIndex = players.findIndex(p => p.id === player.id);
+                return `<button onclick="awardPoint('${player.id}')" class="btn btn-outline" style="flex:1; padding:8px;"><div style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;background:${PLAYER_GRADIENTS[originalIndex % PLAYER_GRADIENTS.length]};">${player.name.charAt(0).toUpperCase()}</div><span>${escapeHtml(player.name)}</span></button>`;
+            }).join("");
+            
+            // عرض لوحة النقاط هنا فقط بعد انتهاء الدور
+            const scoreboardHtml = renderScoreboardHTML();
+            
+            container.innerHTML = `<div class="glass-card text-center"><div class="emoji-huge">👑</div><h2>وقت الحكم!</h2><p>الكلمة: <strong style="color:#FF6B6B;">${currentWord}</strong></p><div style="margin:15px 0;"><h3>🏆 أعطِ نقطة لمن خمّن صح:</h3><div class="grid-2">${guesserButtons}</div></div><button onclick="awardPoint('${players[currentDrawerIndex].id}')" class="btn btn-outline" style="width:100%;margin-bottom:10px;">🎨 نقطة للرسام (${escapeHtml(players[currentDrawerIndex].name)})</button><button onclick="awardPoint(null)" class="btn" style="background:#E0E0E0;color:#999;">❌ لا أحد يأخذ نقاط</button></div>${scoreboardHtml}`;
+        }
+        
+        function renderScoreboardHTML() {
+            const sorted = [...players].sort((a,b)=>b.score-a.score);
+            const scoreHtml = sorted.map(p=>{ 
+                const idx = players.findIndex(pl=>pl.id===p.id); 
+                let dots=""; 
+                for(let i=0;i<WIN_SCORE;i++) dots+=`<div class="score-dot" style="background: ${i<p.score ? PLAYER_GRADIENTS[idx % PLAYER_GRADIENTS.length] : 'linear-gradient(135deg,#E0E0E0,#CCC)'};"></div>`; 
+                return `<div class="score-item"><div style="display:flex;align-items:center;gap:10px;"><div class="player-avatar" style="background:${PLAYER_GRADIENTS[idx % PLAYER_GRADIENTS.length]};width:40px;height:40px;">${p.name.charAt(0)}</div><div><p style="font-weight:800;">${escapeHtml(p.name)}</p></div></div><div class="score-dots">${dots}</div></div>`; 
+            }).join("");
+            return `<div class="glass-card mt-4"><h3 style="text-align:center;">🏆 لوحة النقاط</h3><div>${scoreHtml}</div></div>`;
+        }
+
+        function renderWinner(container) {
+            const winner = players.find(p => p.score >= WIN_SCORE);
+            const winnerIdx = players.findIndex(p => p.id === winner?.id);
+            for (let i = 0; i < 50; i++) setTimeout(() => { const conf = document.createElement("div"); conf.className = "confetti"; conf.textContent = ["🎉","🎨","🏆","⭐","✨","🎊","🌟"][Math.floor(Math.random()*7)]; conf.style.left = Math.random()*100+"%"; conf.style.top = "-30px"; document.body.appendChild(conf); setTimeout(()=>conf.remove(),3000); }, i*25);
+            const standings = [...players].sort((a,b)=>b.score-a.score).map((p,rank)=>{ const medal = ["🥇","🥈","🥉"][rank]||(rank+1); const idx = players.findIndex(pl=>pl.id===p.id); return `<div class="score-item"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:1.5rem;">${medal}</span><div class="player-avatar" style="background:${PLAYER_GRADIENTS[idx % PLAYER_GRADIENTS.length]};width:42px;height:42px;">${p.name.charAt(0)}</div><span>${escapeHtml(p.name)}</span></div><span style="font-weight:900;color:#FF6B6B;">${p.score} 🏆</span></div>`; }).join("");
+            container.innerHTML = `<div class="glass-card text-center"><div class="emoji-huge animate-float">👑🏆</div><h1>مبروك! 🎉</h1><div class="flex-center" style="justify-content:center;margin:15px 0;"><div class="player-avatar" style="background:${PLAYER_GRADIENTS[winnerIdx % PLAYER_GRADIENTS.length]};width:65px;height:65px;font-size:1.8rem;">${winner?.name.charAt(0).toUpperCase()}</div><div><p style="font-size:1.3rem;font-weight:900;">${escapeHtml(winner?.name||"")}</p></div></div><p>🎉 وصل لـ 3 نقاط وفاز! 🎉</p><div style="background:linear-gradient(135deg,rgba(77,150,255,0.1),rgba(107,203,119,0.1));border-radius:20px;padding:15px;margin:15px 0;"><h3>📊 النتائج النهائية</h3><div>${standings}</div></div><button onclick="playAgain()" class="btn btn-secondary" style="width:100%;">🔄 العب مرة ثانية!</button></div>`;
+        }
+
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+        window.addPlayer = function() { const input = document.getElementById("playerName"); const name = input?.value.trim(); if(!name || players.length>=8) return; if(players.find(p=>p.name===name)) return; players.push({ name, score: 0, id: Date.now() }); if(input) input.value = ""; render(); };
+        window.removePlayer = function(id) { players = players.filter(p=>p.id !== id); render(); };
+        window.startGame = function() { if(players.length>=2){ currentDrawerIndex = Math.floor(Math.random()*players.length); currentWord = getRandomWord(); currentTwist = getRandomTwist(); timeLeft = ROUND_TIME; gamePhase = "reveal"; render(); } };
+        window.startDrawing = function() { gamePhase = "drawing"; render(); };
+        window.endRound = function() { if(timerInterval) clearInterval(timerInterval); if(window._ringInterval) clearInterval(window._ringInterval); isTimerRunning = false; gamePhase = "judging"; render(); };
+        
+        window.awardPoint = function(playerId) {
+            if (playerId) {
+                players = players.map(p => p.id == playerId ? { ...p, score: p.score + 1 } : p);
+                const winner = players.find(p => p.score >= WIN_SCORE);
+                if (winner) { gamePhase = "winner"; render(); return; }
+            }
+            currentDrawerIndex = (currentDrawerIndex + 1) % players.length;
+            currentWord = getRandomWord();
+            currentTwist = getRandomTwist();
+            timeLeft = ROUND_TIME;
+            gamePhase = "reveal";
+            render();
+        };
+        
+        window.playAgain = function() { players = []; gamePhase = "lobby"; if(timerInterval) clearInterval(timerInterval); if(window._ringInterval) clearInterval(window._ringInterval); render(); };
+        render();
+    </script>
+</body>
+</html>
